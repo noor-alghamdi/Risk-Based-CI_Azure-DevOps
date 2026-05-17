@@ -1,0 +1,23 @@
+- stage: HighRiskValidation
+  dependsOn: DetectRisk
+  condition: eq(dependencies.DetectRisk.outputs['detect.setRisk.riskLevel'], 'high')
+  jobs:
+  - job: full_validation
+    steps:
+    - script: echo "Run full validation"
+    - script: dotnet build
+    - script: dotnet test
+    - script: echo "Run SAST / Code Scanning"
+    - script: echo "Run full API Regression"
+
+- stage: DeployProduction
+  dependsOn: HighRiskValidation
+  condition: succeeded()
+  jobs:
+  - deployment: deploy_prod
+    environment: Production
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - script: echo "Deploy to Production"    

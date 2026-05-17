@@ -1,0 +1,28 @@
+stages:
+- stage: DetectRisk
+  displayName: "Detect Change Risk"
+  jobs:
+  - job: detect
+    steps:
+    - checkout: self
+      fetchDepth: 0
+
+    - powershell: |
+        $changedFiles = git diff --name-only HEAD~1 HEAD
+        Write-Host "Changed files:"
+        $changedFiles
+
+        $risk = "low"
+
+        if ($changedFiles -match "src/api|controllers|services") {
+          $risk = "medium"
+        }
+
+        if ($changedFiles -match "auth|payment|security|infra|appsettings|kubernetes|terraform") {
+          $risk = "high"
+        }
+
+        Write-Host "Risk Level: $risk"
+        Write-Host "##vso[task.setvariable variable=riskLevel;isOutput=true]$risk"
+      name: setRisk
+      displayName: "Classify Risk"

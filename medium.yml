@@ -1,0 +1,10 @@
+- stage: MediumRiskValidation
+  dependsOn: DetectRisk
+  condition: eq(dependencies.DetectRisk.outputs['detect.setRisk.riskLevel'], 'medium')
+  jobs:
+  - job: api_validation
+    steps:
+    - script: echo "Run build + unit + API tests"
+    - script: dotnet build
+    - script: dotnet test --filter Category=Unit
+    - script: dotnet test --filter Category=API

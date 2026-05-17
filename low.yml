@@ -1,0 +1,9 @@
+- stage: LowRiskValidation
+  dependsOn: DetectRisk
+  condition: eq(dependencies.DetectRisk.outputs['detect.setRisk.riskLevel'], 'low')
+  jobs:
+  - job: fast_validation
+    steps:
+    - script: echo "Run build + unit tests only"
+    - script: dotnet build
+    - script: dotnet test --filter Category=Unit
